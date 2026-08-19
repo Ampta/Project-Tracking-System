@@ -3,6 +3,8 @@ package com.ampta.service.impl;
 import com.ampta.dto.RoleRequest;
 import com.ampta.dto.RoleResponse;
 import com.ampta.entity.Role;
+import com.ampta.exception.ResourceAlreadyExistsException;
+import com.ampta.exception.ResourceNotFoundException;
 import com.ampta.repository.RoleRepository;
 import com.ampta.service.RoleService;
 import lombok.RequiredArgsConstructor;
@@ -26,7 +28,7 @@ public class RoleServiceImpl implements RoleService {
     @Transactional
     public RoleResponse createRole(RoleRequest request) {
         if (roleRepository.existsByRoleName(request.getRoleName())) {
-            throw new IllegalArgumentException("Role already exists with name: " + request.getRoleName());
+            throw new ResourceAlreadyExistsException("Role already exists with name: " + request.getRoleName());
         }
 
         Role role = modelMapper.map(request, Role.class);
@@ -49,7 +51,7 @@ public class RoleServiceImpl implements RoleService {
     @Transactional(readOnly = true)
     public RoleResponse getRoleById(String roleId) {
         Role role = roleRepository.findById(roleId)
-                .orElseThrow(() -> new IllegalArgumentException("Role not found with ID: " + roleId));
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found with ID: " + roleId));
 
         return modelMapper.map(role, RoleResponse.class);
     }

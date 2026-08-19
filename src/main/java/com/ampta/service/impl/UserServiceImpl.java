@@ -4,6 +4,8 @@ import com.ampta.dto.UserRequest;
 import com.ampta.dto.UserResponse;
 import com.ampta.entity.Role;
 import com.ampta.entity.User;
+import com.ampta.exception.ResourceAlreadyExistsException;
+import com.ampta.exception.ResourceNotFoundException;
 import com.ampta.repository.RoleRepository;
 import com.ampta.repository.UserRepository;
 import com.ampta.service.UserService;
@@ -29,15 +31,15 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserResponse createUser(UserRequest request) {
         if (userRepository.existsByUsername(request.getUsername())) {
-            throw new IllegalArgumentException("Username already exists: " + request.getUsername());
+            throw new ResourceAlreadyExistsException("Username already exists: " + request.getUsername());
         }
 
         if (userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email already exists: " + request.getEmail());
+            throw new ResourceAlreadyExistsException("Email already exists: " + request.getEmail());
         }
 
         Role role = roleRepository.findById(request.getRoleId())
-                .orElseThrow(() -> new IllegalArgumentException("Role not found with ID: " + request.getRoleId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found with ID: " + request.getRoleId()));
 
         User user = modelMapper.map(request, User.class);
         user.setRole(role);
@@ -61,7 +63,7 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public UserResponse findUserById(String userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
 
         return modelMapper.map(user, UserResponse.class);
     }
@@ -70,20 +72,20 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserResponse updateUser(String userId, UserRequest request) {
         User existingUser = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
 
         if (!existingUser.getUsername().equalsIgnoreCase(request.getUsername())
                 && userRepository.existsByUsername(request.getUsername())) {
-            throw new IllegalArgumentException("Username already exists: " + request.getUsername());
+            throw new ResourceAlreadyExistsException("Username already exists: " + request.getUsername());
         }
 
         if (!existingUser.getEmail().equalsIgnoreCase(request.getEmail())
                 && userRepository.existsByEmail(request.getEmail())) {
-            throw new IllegalArgumentException("Email already exists: " + request.getEmail());
+            throw new ResourceAlreadyExistsException("Email already exists: " + request.getEmail());
         }
 
         Role role = roleRepository.findById(request.getRoleId())
-                .orElseThrow(() -> new IllegalArgumentException("Role not found with ID: " + request.getRoleId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found with ID: " + request.getRoleId()));
 
         existingUser.setUsername(request.getUsername());
         existingUser.setEmail(request.getEmail());
@@ -103,7 +105,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public void deleteUserById(String userId) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found with ID: " + userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found with ID: " + userId));
 
         userRepository.delete(user);
         log.info("Deleted user ID: {}", userId);
