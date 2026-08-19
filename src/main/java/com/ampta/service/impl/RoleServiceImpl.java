@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -26,12 +25,12 @@ public class RoleServiceImpl implements RoleService {
     @Override
     @Transactional
     public RoleResponse createRole(RoleRequest request) {
-        if(roleRepository.existsByRoleName(request.getRoleName())){
+        if (roleRepository.existsByRoleName(request.getRoleName())) {
             throw new IllegalArgumentException("Role already exists with name: " + request.getRoleName());
         }
 
         Role role = modelMapper.map(request, Role.class);
-        Role savedRole = roleRepository.save(role);
+        Role savedRole = roleRepository.saveAndFlush(role);
 
         log.info("Created role: {} (ID: {})", savedRole.getRoleName(), savedRole.getRoleId());
         return modelMapper.map(savedRole, RoleResponse.class);
@@ -48,7 +47,7 @@ public class RoleServiceImpl implements RoleService {
 
     @Override
     @Transactional(readOnly = true)
-    public RoleResponse getRoleById(UUID roleId) {
+    public RoleResponse getRoleById(String roleId) {
         Role role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new IllegalArgumentException("Role not found with ID: " + roleId));
 

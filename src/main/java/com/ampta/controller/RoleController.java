@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -24,11 +23,11 @@ public class RoleController {
         log.info("REST request to create Role: {}", request.getRoleName());
         RoleResponse response = roleService.createRole(request);
 
-        return ResponseEntity.ok(request);
+        return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getRoleById(@PathVariable UUID id){
+    public ResponseEntity<?> getRoleById(@PathVariable String id){
         log.info("Rest request to get Role by ID: {}", id);
         RoleResponse response = roleService.getRoleById(id);
 
