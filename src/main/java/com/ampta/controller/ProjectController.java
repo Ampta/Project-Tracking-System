@@ -2,6 +2,7 @@ package com.ampta.controller;
 
 import com.ampta.dto.*;
 import com.ampta.service.ProjectService;
+import com.ampta.service.SprintService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,6 +19,7 @@ import java.util.List;
 public class ProjectController {
 
     private final ProjectService projectService;
+    private final SprintService sprintService;
 
     @PostMapping
     public ResponseEntity<ApiResponse<?>> createProject(@Valid @RequestBody ProjectRequest request){
@@ -55,6 +57,24 @@ public class ProjectController {
         log.info("REST request to get members for project: {}", id);
         List<ProjectMemberResponse> response = projectService.getProjectMembers(id);
         return ResponseEntity.ok(new ApiResponse<>(true, "Project members retrieved successfully", response));
+    }
+
+    @PostMapping("/{id}/sprints")
+    public ResponseEntity<ApiResponse<?>> createSprint(
+            @PathVariable String id,
+            @Valid @RequestBody SprintRequest request
+    ){
+        log.info("REST request to create sprint under project: {}", id);
+        SprintResponse response = sprintService.createSprint(id, request);
+        return new ResponseEntity<>(new ApiResponse<>(true, "Sprint created successfully", request), HttpStatus.CREATED);
+    }
+
+    @GetMapping("/{id}/sprints")
+    public ResponseEntity<ApiResponse<?>> getSprintsByProjectId(@PathVariable String id){
+        log.info("REST request to list sprints for project: {}", id);
+        List<SprintResponse> response = sprintService.getSprintsByProjectId(id);
+
+        return ResponseEntity.ok(new ApiResponse<>(true, "Sprints retrieved successfully", response));
     }
 }
 
